@@ -1,13 +1,13 @@
 # opencode-openrouter-deals
 
-A TUI plugin for [OpenCode](https://opencode.ai) that monitors real-time `:floor` pricing for your favorite models on OpenRouter, highlighting the cheapest providers within your budget alongside your remaining OpenRouter credit balance.
+A TUI plugin for [OpenCode](https://opencode.ai) that monitors real-time `:floor` pricing for your favorite models on OpenRouter, highlighting the cheapest providers within your budget alongside your remaining OpenRouter credit balance and total usage.
 
 ![OpenRouter Deals Toast Preview](https://files.catbox.moe/dl5soc.jpg)
 
 ## Features
 
 - Automatic price check on OpenCode startup and every 10 minutes in the background
-- Live OpenRouter credit balance (`BAL: $...`) displayed directly in the toast header
+- Live OpenRouter credit balance and total spend (`BAL: $... | USED: $...`) displayed directly in the toast header
 - Instant toast notification whenever a price change is detected
 - Smart provider selection that picks the best endpoint matching both Input and Output price limits
 - Automatic sorting from the cheapest to the most expensive model
@@ -31,18 +31,18 @@ Alternatively, add the plugin directly to your global config (`~/.config/opencod
 
 ```json
 {
-  "\$schema": "https://opencode.ai",
-  "plugin": [
+  "$schema": "https://opencode.ai",
+  "plugins": [
     "opencode-openrouter-deals"
   ]
 }
 ```
 
-## OpenRouter Balance Display (Optional)
+## OpenRouter Balance & Usage Display (Optional)
 
 When `showBalance` is enabled (default: `true`), the plugin automatically checks for an OpenRouter key in the following order:
 
-1. **`OPENROUTER_MGMT_KEY` environment variable** *(Recommended)* — Displays your **total remaining account credits** (`total_credits - total_usage`). You can generate a Management Key in your OpenRouter account settings.
+1. **`OPENROUTER_MGMT_KEY` environment variable** *(Recommended)* — Displays both your **remaining account credits** (`total_credits - total_usage`) and **total spend** (`total_usage`). You can generate a read-only Management Key in your OpenRouter account settings.
 2. **`OPENROUTER_API_KEY` or OpenCode's local `auth.json`** — Automatically falls back to your standard API key if already configured in OpenCode, displaying the remaining budget if a spending limit is set on that key.
 
 ### How to Set and Activate `OPENROUTER_MGMT_KEY`
@@ -61,7 +61,7 @@ Save the variable permanently for your user account and load it into the current
 
 ```powershell
 setx OPENROUTER_MGMT_KEY "sk-or-v1-your-management-key"
-\$env:OPENROUTER_MGMT_KEY = "sk-or-v1-your-management-key"
+$env:OPENROUTER_MGMT_KEY = "sk-or-v1-your-management-key"
 ```
 > **Note:** `setx` saves the variable permanently in your Windows user profile (`HKEY_CURRENT_USER\Environment`) for all future terminal sessions, while `$env:OPENROUTER_MGMT_KEY` activates it immediately in your currently open PowerShell window without needing to restart first.
 
@@ -76,7 +76,7 @@ setx OPENROUTER_MGMT_KEY "sk-or-v1-your-management-key"
   - **Windows (PowerShell):** `reg delete "HKCU\Environment" /V OPENROUTER_MGMT_KEY /F`
   - **Linux / macOS:** Remove the `export OPENROUTER_MGMT_KEY=...` line from `~/.bashrc` or `~/.zshrc` and restart your terminal.
 
-*(If no key or spending limit is found, the `BAL:` badge is hidden automatically).*
+*(If no key or spending limit is found, the balance badge is hidden automatically).*
 
 ## Configuration (Optional)
 
@@ -86,11 +86,11 @@ To customize your watchlist, price limits, balance display, or check interval, e
 
 ```json
 {
-  "\$schema": "https://opencode.ai",
-  "plugin": [
-    [
-      "opencode-openrouter-deals",
-      {
+  "$schema": "https://opencode.ai",
+  "plugins": [
+    {
+      "package": "opencode-openrouter-deals",
+      "options": {
         "maxIn": 0.12,
         "maxOut": 0.30,
         "checkIntervalMinutes": 10,
@@ -100,7 +100,7 @@ To customize your watchlist, price limits, balance display, or check interval, e
           { "id": "tencent/hy4.1-flash", "label": "Tencent Hy4.1 Flash" }
         ]
       }
-    ]
+    }
   ]
 }
 ```

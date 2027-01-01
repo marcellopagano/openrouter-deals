@@ -66,9 +66,10 @@ async function fetchOpenRouterBalance(): Promise<string | null> {
   const resolved = await resolveOpenRouterKey()
   if (!resolved) return null
 
+  const base = "https://openrouter.ai"
   const endpoint = resolved.isMgmt
-    ? "https://openrouter.ai" + "/api/v1/credits"
-    : "https://openrouter.ai" + "/api/v1/key"
+    ? `${base}/api/v1/credits`
+    : `${base}/api/v1/key`
 
   try {
     const res = await fetch(endpoint, {
@@ -77,13 +78,26 @@ async function fetchOpenRouterBalance(): Promise<string | null> {
     if (!res.ok) return null
 
     const { data } = await res.json()
-    const remaining = resolved.isMgmt
-      ? data?.total_credits - data?.total_usage
-      : data?.limit_remaining
 
-    return typeof remaining === "number" && !Number.isNaN(remaining)
-      ? `$${remaining.toFixed(2)}`
-      : null
+    if (resolved.isMgmt) {
+      const credits = Number(data?.total_credits)
+      const usage = Number(data?.total_usage)
+      if (!Number.isNaN(credits) && !Number.isNaN(usage)) {
+        const remaining = (credits - usage).toFixed(2)
+        const spent = usage.toFixed(2)
+        return `BAL: $${remaining} | USED: $${spent}`
+      }
+      return null
+    }
+
+    const remaining = Number(data?.limit_remaining)
+    const usage = Number(data?.usage)
+    if (!Number.isNaN(remaining)) {
+      return !Number.isNaN(usage)
+        ? `BAL: $${remaining.toFixed(2)} | USED: $${usage.toFixed(2)}`
+        : `BAL: $${remaining.toFixed(2)}`
+    }
+    return null
   } catch {
     return null
   }
@@ -94,7 +108,8 @@ async function getModelFloor(
   maxIn: number,
   maxOut: number
 ): Promise<ModelResult> {
-  const baseUrl = "https://openrouter.ai" + `/api/v1/models/${item.id}/endpoints`
+  const base = "https://openrouter.ai"
+  const baseUrl = `${base}/api/v1/models/${item.id}/endpoints`
   const res = await fetch(baseUrl)
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   const json = await res.json()
@@ -201,7 +216,7 @@ export default Plugin.define({
           ? "FLOOR PRICE CHANGE DETECTED"
           : "WATCHLIST FLOOR PRICES"
         const header = balance
-          ? `--- ${baseTitle} | BAL: ${balance} ---`
+          ? `--- ${baseTitle} | ${balance} ---`
           : `--- ${baseTitle} ---`
 
         context.ui?.toast?.show?.({

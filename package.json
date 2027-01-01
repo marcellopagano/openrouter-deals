@@ -1,6 +1,6 @@
 {
   "name": "opencode-openrouter-deals",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Monitor real-time :floor pricing and remaining OpenRouter credit balance in the OpenCode TUI",
   "type": "module",
   "license": "MIT",
