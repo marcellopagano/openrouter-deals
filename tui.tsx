@@ -67,8 +67,8 @@ async function fetchOpenRouterBalance(): Promise<string | null> {
   if (!resolved) return null
 
   const endpoint = resolved.isMgmt
-    ? "https://openrouter.ai"
-    : "https://openrouter.ai"
+    ? "https://openrouter.ai" + "/api/v1/credits"
+    : "https://openrouter.ai" + "/api/v1/key"
 
   try {
     const res = await fetch(endpoint, {
