@@ -1,0 +1,32 @@
+# Dipendenze e lockfile locali
+node_modules/
+package-lock.json
+bun.lockb
+yarn.lock
+pnpm-lock.yaml
+
+# Variabili d'ambiente e segreti (fondamentale per non esporre API key)
+.env
+.env.*
+!.env.example
+auth.json
+
+# Build e cache TypeScript / Bundler
+dist/
+build/
+*.tsbuildinfo
+.cache/
+
+# Log e file temporanei
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+
+# Cartelle IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo

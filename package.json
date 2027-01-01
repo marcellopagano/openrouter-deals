@@ -1,0 +1,35 @@
+{
+  "name": "opencode-openrouter-deals",
+  "version": "1.0.2",
+  "description": "Monitor real-time :floor pricing and remaining OpenRouter credit balance in the OpenCode TUI",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./index.ts",
+    "./tui": "./tui.tsx"
+  },
+  "files": [
+    "index.ts",
+    "tui.tsx",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "openrouter",
+    "ai",
+    "llm",
+    "tui"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/marcellopagano/openrouter-deals"
+  },
+  "engines": {
+    "opencode": ">=1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12"
+  }
+}
