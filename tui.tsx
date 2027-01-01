@@ -212,15 +212,17 @@ export default Plugin.define({
         lastSnapshot = snapshot
 
         const hasOver = results.some((r) => r.status === "OVER" || r.status === "ERR")
-        const baseTitle = isPriceChange
-          ? "FLOOR PRICE CHANGE DETECTED"
-          : "WATCHLIST FLOOR PRICES"
-        const header = balance
-          ? `--- ${baseTitle} | ${balance} ---`
-          : `--- ${baseTitle} ---`
+        const lines: string[] = []
+        if (isPriceChange) {
+          lines.push("--- FLOOR PRICE CHANGE DETECTED ---")
+        }
+        if (balance) {
+          lines.push(`💳 ${balance}`)
+        }
+        lines.push(snapshot)
 
         context.ui?.toast?.show?.({
-          message: `${header}\n${snapshot}`,
+          message: lines.join("\n"),
           variant: hasOver ? "error" : "success",
           duration: ONE_HOUR_MS,
         })
